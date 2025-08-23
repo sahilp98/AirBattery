@@ -18,6 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         PreferencesService.shared.startSync()
         statusItemController = StatusItemController()
         statusItemController?.show()
+        IOSDeviceService.shared.startPolling(interval: 10)
     }
 }
 

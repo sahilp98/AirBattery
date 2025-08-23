@@ -18,6 +18,8 @@ targets:
     sources:
       - path: Sources/AirBatteryApp
       - path: Sources/Shared
+      - path: Resources
+        type: folder
     info:
       path: Config/AirBattery-Info.plist
     entitlements:
