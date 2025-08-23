@@ -31,5 +31,16 @@ struct Device: Identifiable, Codable, Equatable {
         case .other: return "battery.100"
         }
     }
+
+    var batterySymbolName: String {
+        let p = max(0, min(100, percent))
+        switch p {
+        case 0..<5: return "battery.0"
+        case 5..<25: return "battery.25"
+        case 25..<50: return "battery.50"
+        case 50..<75: return "battery.75"
+        default: return "battery.100"
+        }
+    }
 }
 

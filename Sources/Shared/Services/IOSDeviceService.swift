@@ -37,9 +37,8 @@ final class IOSDeviceService {
             if self.verbose { print("[IOSDeviceService] Found UDIDs: \(udids)") }
             var devices: [Device] = []
             for udid in udids {
-                if let info = self.fetchBattery(udid: udid) {
-                    devices.append(info)
-                }
+                if let phone = self.fetchBattery(udid: udid) { devices.append(phone) }
+                if let watch = self.fetchWatchBattery(udid: udid) { devices.append(watch) }
             }
             if !devices.isEmpty {
                 if self.verbose { print("[IOSDeviceService] Updating \(devices.count) device(s)") }
@@ -142,6 +141,61 @@ final class IOSDeviceService {
         }
         if verbose { print("[IOSDeviceService] None of the candidates exist. resourceURL=\(base.path)") }
         return nil
+    }
+
+    // Attempt to read watch battery via the paired iPhone using ideviceinfo keys
+    private func fetchWatchBattery(udid: String) -> Device? {
+        guard let ideviceinfo = bundleToolPath("ideviceinfo") else { return nil }
+        // Several builds expose Apple Watch info via keys under com.apple.mobile.battery or main info.
+        // We'll scan the full dump for watch-specific capacity hints.
+        let dump = run(ideviceinfo, args: ["-u", udid]).stdout
+        // Common patterns seen in the wild
+        let candidates = [
+            "WatchBatteryCurrentCapacity",
+            "WatchBatteryPercent",
+            "BatteryCurrentCapacity_Watch"
+        ]
+        var percent: Int?
+        for line in dump.split(separator: "\n").map(String.init) {
+            for key in candidates {
+                if line.lowercased().hasPrefix(key.lowercased() + ":") {
+                    let value = line.split(separator: ":", maxSplits: 1).last?.trimmingCharacters(in: .whitespaces) ?? ""
+                    if let p = Int(value.filter({ $0.isNumber })) { percent = p }
+                }
+            }
+        }
+        if let pct = percent {
+            return Device(
+                id: udid + "-watch",
+                kind: .watch,
+                displayName: "Apple Watch",
+                percent: max(0, min(100, pct)),
+                charging: false,
+                lastUpdated: Date(),
+                source: .iosBridge,
+                hidden: false
+            )
+        } else {
+            // Probe for any watch-related keys so we can learn what your device exposes
+            probeWatchHints(udid: udid)
+            return nil
+        }
+    }
+
+    private func probeWatchHints(udid: String) {
+        guard let ideviceinfo = bundleToolPath("ideviceinfo") else { return }
+        let out = run(ideviceinfo, args: ["-u", udid]).stdout
+        let keywords = ["watch", "companion", "gizmo", "paired", "wrist"]
+        let lines = out.split(separator: "\n").map(String.init)
+        let hits = lines.filter { line in
+            let lower = line.lowercased()
+            return keywords.contains { lower.contains($0) }
+        }
+        if hits.isEmpty {
+            if verbose { print("[IOSDeviceService] Watch probe: no hints found in ideviceinfo dump") }
+        } else {
+            if verbose { print("[IOSDeviceService] Watch probe hits (\(hits.count)):\n\(hits.joined(separator: "\n"))") }
+        }
     }
 
     @discardableResult

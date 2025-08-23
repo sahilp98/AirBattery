@@ -13,7 +13,7 @@ final class StatusItemController {
         statusItem = item
 
         popover.behavior = .transient
-        popover.contentSize = NSSize(width: 360, height: 420)
+        popover.contentSize = NSSize(width: 560, height: 280)
         popover.contentViewController = NSHostingController(rootView: MenuPopoverView())
     }
 

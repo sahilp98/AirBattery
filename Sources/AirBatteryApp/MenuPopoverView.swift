@@ -7,7 +7,8 @@ struct MenuPopoverView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("AirBattery")
                 .font(.headline)
-                .padding(.bottom, 4)
+                .padding(.leading, 12)
+            Divider().padding(.bottom, 2)
             if aggregator.devices.isEmpty {
                 VStack(alignment: .center) {
                     Spacer()
@@ -16,7 +17,7 @@ struct MenuPopoverView: View {
                         .foregroundColor(.secondary)
                     Text("No devices yet")
                         .foregroundColor(.secondary)
-                    Text("Connect your iPhone/iPad once via cable to trust, and keep Bluetooth on.")
+                    Text("Connect your iPhone/iPad once via cable to trust.")
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)
@@ -25,25 +26,53 @@ struct MenuPopoverView: View {
                 }
             } else {
                 List(aggregator.devices) { device in
-                    HStack {
-                        Image(systemName: device.iconName)
-                        VStack(alignment: .leading) {
-                            Text(device.displayName)
-                            Text("\(device.percent)% \(device.charging ? "(Charging)" : "")")
-                                .foregroundColor(device.isLow ? .yellow : .secondary)
-                                .font(.caption)
-                        }
-                        Spacer()
-                        Text(device.stale ? "⚠︎" : "")
-                    }
+                    DeviceRowView(device: device)
+                        .listRowInsets(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12))
                 }
                 .listStyle(.inset)
             }
         }
         .padding()
-        .frame(minWidth: 320, minHeight: 320)
+        .frame(minWidth: 340, minHeight: 320)
     }
 }
 
+struct DeviceRowView: View {
+    let device: Device
 
+    private var accentColor: Color {
+        device.isLow ? .yellow : .green
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            // Leading icon
+            ZStack {
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(Color.gray.opacity(0.15))
+                    .frame(width: 32, height: 32)
+                Image(systemName: device.iconName)
+                    .foregroundColor(.secondary)
+            }
+
+            // Name
+            Text(device.displayName)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundColor(.primary)
+
+            Spacer()
+
+            // Percent
+            Text("\(device.percent)%")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundColor(.primary)
+                .monospacedDigit()
+
+            // Battery glyph reflecting level
+            Image(systemName: device.batterySymbolName)
+                .foregroundColor(accentColor)
+        }
+        .contentShape(Rectangle())
+    }
+}
 
