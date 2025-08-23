@@ -1,0 +1,45 @@
+name: AirBattery
+options:
+  minimumXcodeGenVersion: 2.38.0
+  deploymentTarget:
+    macOS: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: 5.10
+packages:
+  MultipeerKit:
+    url: https://github.com/insidegui/MultipeerKit
+    from: 0.4.0
+
+targets:
+  AirBattery:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources/AirBatteryApp
+      - path: Sources/Shared
+    info:
+      path: Config/AirBattery-Info.plist
+    entitlements:
+      path: Config/AirBattery.entitlements
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.personal.AirBattery
+      DEVELOPMENT_TEAM: ""
+    dependencies:
+      - package: MultipeerKit
+
+  AirBatteryWidget:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: Sources/WidgetExtension
+      - path: Sources/Shared/Models
+      - path: Sources/Shared/Utils
+    info:
+      path: Config/AirBatteryWidget-Info.plist
+    entitlements:
+      path: Config/AirBatteryWidget.entitlements
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.personal.AirBattery.widget
+    dependencies: []
+

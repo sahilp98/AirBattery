@@ -1,0 +1,21 @@
+# Xcode
+DerivedData/
+*.xcworkspace
+*.xcodeproj
+
+# Build
+build/
+*.ipa
+*.dSYM
+
+# SwiftPM
+.swiftpm/
+.build/
+
+# User data
+*.xcuserdatad/
+*.xcuserstate
+
+# Logs
+*.log
+
