@@ -10,6 +10,9 @@ final class PreferencesService: ObservableObject {
     @Published var liveStatusBarIcon: Bool
     @Published var notificationsEnabled: Bool
     @Published var lanSharingEnabled: Bool
+    @Published var preferHomebrewOnly: Bool
+    @Published var watchIngestionEnabled: Bool
+    @Published var secretToken: String
 
     private init() {
         showInMenuBar = defaults.object(forKey: "showInMenuBar") as? Bool ?? true
@@ -17,6 +20,9 @@ final class PreferencesService: ObservableObject {
         liveStatusBarIcon = defaults.object(forKey: "liveStatusBarIcon") as? Bool ?? false
         notificationsEnabled = defaults.object(forKey: "notificationsEnabled") as? Bool ?? true
         lanSharingEnabled = defaults.object(forKey: "lanSharingEnabled") as? Bool ?? false
+        preferHomebrewOnly = defaults.object(forKey: "preferHomebrewOnly") as? Bool ?? false
+        watchIngestionEnabled = defaults.object(forKey: "watchIngestionEnabled") as? Bool ?? false
+        secretToken = defaults.object(forKey: "secretToken") as? String ?? UUID().uuidString
     }
 
     private var cancellables = Set<AnyCancellable>()
@@ -27,6 +33,9 @@ final class PreferencesService: ObservableObject {
         $liveStatusBarIcon.dropFirst().sink { [weak self] in self?.defaults.set($0, forKey: "liveStatusBarIcon") }.store(in: &cancellables)
         $notificationsEnabled.dropFirst().sink { [weak self] in self?.defaults.set($0, forKey: "notificationsEnabled") }.store(in: &cancellables)
         $lanSharingEnabled.dropFirst().sink { [weak self] in self?.defaults.set($0, forKey: "lanSharingEnabled") }.store(in: &cancellables)
+        $preferHomebrewOnly.dropFirst().sink { [weak self] in self?.defaults.set($0, forKey: "preferHomebrewOnly") }.store(in: &cancellables)
+        $watchIngestionEnabled.dropFirst().sink { [weak self] in self?.defaults.set($0, forKey: "watchIngestionEnabled") }.store(in: &cancellables)
+        $secretToken.dropFirst().sink { [weak self] in self?.defaults.set($0, forKey: "secretToken") }.store(in: &cancellables)
     }
 }
 

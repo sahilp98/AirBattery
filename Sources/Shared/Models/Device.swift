@@ -19,6 +19,14 @@ struct Device: Identifiable, Codable, Equatable {
     var stale: Bool { Date().timeIntervalSince(lastUpdated) > 600 }
     var isLow: Bool { percent <= 20 }
 
+    static func mockDevices() -> [Device] {
+        return [
+            Device(id: "mock-iphone", kind: .iPhone, displayName: "iPhone", percent: 14, charging: false, lastUpdated: Date(), source: .iosBridge, hidden: false),
+            Device(id: "mock-ipad", kind: .iPad, displayName: "iPad", percent: 76, charging: false, lastUpdated: Date(), source: .iosBridge, hidden: false),
+            Device(id: "mock-watch", kind: .watch, displayName: "Watch", percent: 45, charging: false, lastUpdated: Date(), source: .lan, hidden: false)
+        ]
+    }
+
     var iconName: String {
         switch kind {
         case .iPhone: return "iphone"

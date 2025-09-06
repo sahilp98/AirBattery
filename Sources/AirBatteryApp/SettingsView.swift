@@ -25,6 +25,11 @@ struct GeneralSettings: View {
             Text("Threshold applies to all devices and shows yellow when low.")
                 .font(.caption)
                 .foregroundColor(.secondary)
+            Divider()
+            Toggle("Prefer Homebrew tools only (no bundled fallback)", isOn: $prefs.preferHomebrewOnly)
+            Text("If on, only binaries from PATH/Homebrew will be used. Turn off to use bundled fallbacks.")
+                .font(.caption)
+                .foregroundColor(.secondary)
         }
         .padding()
     }
@@ -38,6 +43,16 @@ struct SharingSettings: View {
             Text("When enabled, device battery states are shared with your other Macs on the same LAN.")
                 .font(.caption)
                 .foregroundColor(.secondary)
+            Divider()
+            Toggle("Enable Apple Watch Shortcut ingestion (opt-in)", isOn: $prefs.watchIngestionEnabled)
+            Text("Exposes a local-only endpoint that accepts a tokenized POST from Shortcuts. Off by default.")
+                .font(.caption)
+                .foregroundColor(.secondary)
+            HStack {
+                Text("Token: ")
+                TextField("Token", text: $prefs.secretToken)
+                    .textFieldStyle(.roundedBorder)
+            }
         }
         .padding()
     }
